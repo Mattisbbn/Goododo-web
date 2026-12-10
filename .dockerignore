@@ -1,0 +1,10 @@
+.git
+.agents
+.codex
+.aws
+.env*
+.nuxt
+.output
+node_modules
+**/node_modules
+*.log
