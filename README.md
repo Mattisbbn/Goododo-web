@@ -4,7 +4,7 @@ Socle Nuxt 4 pour la page d’accueil Goododo. La page `/` est prérendue au bui
 
 ## Démarrage local
 
-Utiliser Node.js LTS **24.23.0** (version déclarée dans `.node-version`) et pnpm **12.28.0**. Depuis la racine du projet, dans PowerShell ou un terminal Unix :
+Utiliser Node.js **26** et pnpm **12.28.0**. Depuis la racine du projet, dans PowerShell ou un terminal Unix :
 
 ```bash
 npm install --global pnpm@12.28.0
@@ -82,6 +82,9 @@ Coolify. Utiliser une clé API autorisée à envoyer des e-mails transactionnels
 et l’adresse d’un expéditeur configuré dans Brevo. `BREVO_SENDER_NAME` permet
 de choisir le nom affiché, qui vaut `Goododo` par défaut.
 
+Le modèle HTML se trouve dans `server/assets/email-1-bienvenue.html`. Le lien
+de désinscription renvoie au formulaire « Gérer mes données ».
+
 Seule une nouvelle inscription déclenche une tentative d’envoi. En cas d’échec
 Brevo, l’inscription reste enregistrée et le serveur journalise l’erreur.
 
@@ -97,7 +100,7 @@ Connecter le dépôt GitHub et la branche à déployer, puis renseigner les para
 | Health Check Port   | `3000`        |
 | Auto Deploy         | Activé        |
 
-Le Dockerfile définit `NODE_ENV=production`, `HOST=0.0.0.0` et `PORT=3000`, puis exécute `node .output/server/index.mjs` avec l’utilisateur `node`. Le contrôle de santé intégré effectue un GET sur `/`. Configurer le domaine et HTTPS dans Coolify.
+Le Dockerfile utilise Node.js 26 pour le build et l’exécution. Il définit `NODE_ENV=production`, `HOST=0.0.0.0` et `PORT=3000`, puis exécute `node .output/server/index.mjs` avec l’utilisateur `node`. Le contrôle de santé intégré effectue un GET sur `/`. Configurer le domaine et HTTPS dans Coolify.
 
 Laisser le contrôle de santé du tableau de bord Coolify désactivé pour utiliser celui du Dockerfile, qui couvre déjà le chemin et le port indiqués. Le contrôle HTTP du tableau de bord remplace celui de l’image et requiert `curl` ou `wget`. [Documentation Coolify sur les contrôles de santé](https://coolify.io/docs/applications/configuration/health-checks).
 

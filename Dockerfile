@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:24.23.0-bookworm-slim AS base
+FROM node:26-bookworm-slim AS base
 WORKDIR /app
 
 FROM base AS build

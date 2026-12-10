@@ -68,6 +68,14 @@ async function sendWaitlistConfirmation(email: string) {
   if (!apiKey || !senderEmail) return
 
   try {
+    const htmlContent = await useStorage('assets:server').getItem<string>(
+      'email-1-bienvenue.html',
+    )
+    if (!htmlContent) {
+      console.error('[waitlist] Confirmation template missing')
+      return
+    }
+
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
       headers: {
@@ -77,9 +85,8 @@ async function sendWaitlistConfirmation(email: string) {
       body: JSON.stringify({
         sender: { email: senderEmail, name: senderName },
         to: [{ email }],
-        subject: 'Ton inscription à la liste d’attente Goododo',
-        textContent:
-          'Salut ! Tu es sur la liste d’attente Goododo. On te préviendra par e-mail dès que l’appli sera disponible sur Android. À bientôt ! L’équipe Goododo',
+        subject: "C'est noté 🌙",
+        htmlContent,
       }),
       redirect: 'error',
       signal: AbortSignal.timeout(5000),
