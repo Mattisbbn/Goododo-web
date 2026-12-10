@@ -127,7 +127,7 @@ async function showResult() {
       overlay 160ms allow-discrete;
   }
 
-  .quiz-select::picker(select):popover-open {
+  .quiz-select:open::picker(select) {
     opacity: 1;
     transform: translateY(0);
 
