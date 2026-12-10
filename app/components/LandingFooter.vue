@@ -83,7 +83,7 @@ const footerNavigation = [
                       showAccessibilityStatus && link.href === '/accessibilite'
                     "
                   >
-                    : totalement conforme</template
+                    </template
                   ></NuxtLink
                 >
               </li>
