@@ -96,6 +96,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'fr' },
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
       script: ['script.js'].map((filename) => ({
         src: `https://umami.goododo.mattisbabin.fr/${filename}`,
         defer: true,
