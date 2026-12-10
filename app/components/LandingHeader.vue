@@ -1,7 +1,12 @@
 <script setup lang="ts">
+import { useLandingScroll } from '~/composables/useLandingScroll'
 import { navigation } from '~/utils/site-navigation'
 const menuOpen = ref(false)
 const menuButton = ref<HTMLButtonElement>()
+const scrollToSection = useLandingScroll(() => {
+  menuOpen.value = false
+})
+
 function closeMobileMenu() {
   if (!menuOpen.value) return
 
@@ -15,7 +20,11 @@ function closeMobileMenu() {
     class="landing-wrap flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-3.5 xl:py-4.5"
     @keydown.esc="closeMobileMenu"
   >
-    <a href="/#haut" class="landing-focus shrink-0 max-xl:px-2">
+    <a
+      href="/"
+      class="landing-focus shrink-0 max-xl:px-2"
+      @click="scrollToSection($event, 'haut')"
+    >
       <picture>
         <source
           media="(min-width: 80rem)"
@@ -58,14 +67,14 @@ function closeMobileMenu() {
         :key="link.href"
         :href="link.href"
         class="landing-focus header-pill rounded-full border-2 border-divider px-4 py-2 text-nav xl:max-figma:px-2.5"
-        @click="menuOpen = false"
+        @click="scrollToSection($event, link.section)"
       >
         {{ link.label }}
       </a>
       <LandingButton
         href="/#inscription"
         class="header-pill header-cta w-full xl:hidden"
-        @click="menuOpen = false"
+        @click="scrollToSection($event, 'inscription')"
       >
         Je veux mieux dormir
       </LandingButton>
@@ -73,6 +82,7 @@ function closeMobileMenu() {
     <LandingButton
       href="/#inscription"
       class="header-pill header-cta max-xl:hidden"
+      @click="scrollToSection($event, 'inscription')"
     >
       Je veux mieux dormir
     </LandingButton>

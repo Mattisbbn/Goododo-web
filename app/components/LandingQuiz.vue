@@ -70,7 +70,7 @@ async function showResult() {
         <select
           v-model="answers[index]"
           required
-          class="min-h-11 rounded-card border border-divider bg-paper px-3 font-normal"
+          class="quiz-select landing-focus min-h-11 w-full cursor-pointer rounded-card border border-ink bg-paper px-3 font-normal"
         >
           <option value="" disabled>Choisis une réponse</option>
           <option
@@ -86,3 +86,70 @@ async function showResult() {
     </form>
   </div>
 </template>
+
+<style scoped>
+.quiz-select option {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.quiz-select option:disabled {
+  color: var(--color-muted);
+}
+
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  .quiz-select,
+  .quiz-select::picker(select) {
+    appearance: base-select;
+  }
+
+  .quiz-select {
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-ink);
+  }
+
+  .quiz-select::picker(select) {
+    width: anchor-size(width);
+    margin-block: 0.375rem;
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-card);
+    padding: 0.25rem;
+    background-color: var(--color-paper);
+    box-shadow: var(--shadow-sticker);
+    color: var(--color-ink);
+    opacity: 0;
+    transform: translateY(-3px);
+    transition:
+      opacity 160ms ease,
+      transform 160ms ease,
+      display 160ms allow-discrete,
+      overlay 160ms allow-discrete;
+  }
+
+  .quiz-select::picker(select):popover-open {
+    opacity: 1;
+    transform: translateY(0);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+  }
+
+  .quiz-select option {
+    min-height: 2.5rem;
+    border-radius: calc(var(--radius-card) - 0.375rem);
+    padding: 0.5rem 0.75rem;
+  }
+
+  .quiz-select option:not(:disabled):is(:hover, :focus-visible) {
+    background-color: var(--color-canvas);
+  }
+
+  .quiz-select option:not(:disabled):checked {
+    background-color: var(--color-lime);
+    font-weight: 700;
+  }
+}
+</style>

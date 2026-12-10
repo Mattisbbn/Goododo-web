@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useLandingScroll } from '~/composables/useLandingScroll'
+
 const heroTitle = 'Horaires décalés ? Ton sommeil a enfin son appli.'
 
 useSeoMeta({
@@ -12,6 +14,7 @@ useSeoMeta({
 
 const premiumOpen = ref(false)
 const quizOpen = ref(false)
+const scrollToSection = useLandingScroll()
 const checkedSituations = ref<string[]>([])
 const openQuestions = ref([true])
 const strikeWord = ref<HTMLElement>()
@@ -290,7 +293,12 @@ useHead({
 </script>
 
 <template>
-  <div id="haut" class="bg-paper font-sans text-ink [font-optical-sizing:none]">
+  <div
+    id="haut"
+    data-landing-section="haut"
+    tabindex="-1"
+    class="bg-paper font-sans text-ink [font-optical-sizing:none]"
+  >
     <a
       href="#contenu"
       class="landing-focus sr-only rounded-full bg-night px-5 py-3 text-detail font-bold text-paper focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50"
@@ -350,6 +358,8 @@ useHead({
 
       <section
         id="situations"
+        data-landing-section="situations"
+        tabindex="-1"
         class="landing-section rounded-t-mobile-section bg-canvas lg:rounded-t-section"
       >
         <LandingHeading tag="ÇA TE PARLE ?" pink>
@@ -442,7 +452,12 @@ useHead({
         </div>
       </section>
 
-      <section id="journee" class="landing-section">
+      <section
+        id="journee"
+        data-landing-section="journee"
+        tabindex="-1"
+        class="landing-section"
+      >
         <LandingHeading tag="UNE JOURNÉE AVEC GOODODO">
           Pas de programme de 21 jours. Juste le bon conseil sommeil au bon
           moment.
@@ -489,6 +504,8 @@ useHead({
 
       <section
         id="profils"
+        data-landing-section="profils"
+        tabindex="-1"
         class="landing-section rounded-t-mobile-section bg-canvas lg:rounded-t-section"
       >
         <LandingHeading tag="QUEL DORMEUR ES-TU ?">
@@ -539,16 +556,29 @@ useHead({
         >
           <LandingButton
             variant="secondary"
-            class="w-full cursor-pointer lg:w-auto"
+            class="quiz-toggle w-full cursor-pointer gap-2.5 lg:w-auto"
             :aria-expanded="quizOpen"
+            :aria-controls="quizOpen ? 'quiz-panel' : undefined"
             data-umami-event="clic quiz profil"
             @click="quizOpen = !quizOpen"
-            >Découvrir mon profil en 30 secondes</LandingButton
           >
+            Découvrir mon profil en 30 secondes
+            <span class="quiz-toggle-icon" aria-hidden="true" />
+          </LandingButton>
           <p class="text-note text-muted">
             4 questions. Ton profil s'affiche tout de suite, sans e-mail.
           </p>
-          <LandingQuiz v-if="quizOpen" :profiles="profiles" />
+          <Transition name="quiz">
+            <div
+              v-if="quizOpen"
+              id="quiz-panel"
+              class="quiz-panel w-full max-w-waitlist"
+            >
+              <div class="min-h-0 overflow-hidden rounded-card-wide">
+                <LandingQuiz :profiles="profiles" />
+              </div>
+            </div>
+          </Transition>
         </div>
       </section>
 
@@ -696,7 +726,11 @@ useHead({
               :data-umami-event="
                 offer.tag ? 'clic fausse porte premium' : undefined
               "
-              @click="offer.tag && (premiumOpen = !premiumOpen)"
+              @click="
+                offer.tag
+                  ? (premiumOpen = !premiumOpen)
+                  : scrollToSection($event, 'inscription')
+              "
             >
               {{ offer.action }}
             </LandingButton>
@@ -724,6 +758,8 @@ useHead({
 
       <section
         id="faq"
+        data-landing-section="faq"
+        tabindex="-1"
         class="landing-section rounded-t-mobile-section bg-canvas lg:rounded-t-section"
       >
         <LandingHeading tag="FAQ"
@@ -773,6 +809,8 @@ useHead({
       <div class="bg-canvas">
         <section
           id="inscription"
+          data-landing-section="inscription"
+          tabindex="-1"
           class="relative flex flex-col items-center gap-5 rounded-t-mobile-section bg-night py-mobile-section text-paper lg:gap-6.5 lg:rounded-t-section lg:py-section"
         >
           <LandingHeading tag="LISTE D'ATTENTE" dark>
@@ -810,6 +848,38 @@ useHead({
 </template>
 
 <style scoped>
+.quiz-toggle-icon {
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: none;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 230ms ease;
+}
+
+.quiz-toggle[aria-expanded='true'] .quiz-toggle-icon {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.quiz-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.quiz-enter-active,
+.quiz-leave-active {
+  transition:
+    grid-template-rows 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 230ms ease;
+}
+
+.quiz-enter-from,
+.quiz-leave-to {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+
 .scroll-strike {
   position: relative;
   display: inline-block;
@@ -899,6 +969,9 @@ useHead({
 
   .pencil-strike,
   .tilt-card,
+  .quiz-toggle-icon,
+  .quiz-enter-active,
+  .quiz-leave-active,
   .faq-icon,
   .faq-icon::after,
   .faq-answer {
