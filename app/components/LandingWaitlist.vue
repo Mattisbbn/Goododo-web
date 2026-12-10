@@ -138,28 +138,39 @@ async function copyLink() {
         <label :for="emailId" class="text-strong font-bold lg:text-card">
           Ton e-mail (obligatoire)
         </label>
-        <input
-          :id="emailId"
-          ref="emailField"
-          v-model="email"
-          type="email"
-          autocomplete="email"
-          :aria-invalid="error === 'email'"
-          :aria-describedby="error === 'email' ? errorId : undefined"
-          maxlength="254"
-          required
-          placeholder="ton@email.fr"
-          class="landing-focus h-touch w-full rounded-full border-2 bg-paper px-6 text-detail text-ink placeholder:text-muted lg:h-touch-desktop lg:text-base"
-          :class="error === 'email' ? 'border-error' : 'border-ink'"
-          @input="error = ''"
-        />
+        <div class="relative">
+          <input
+            :id="emailId"
+            ref="emailField"
+            v-model="email"
+            type="email"
+            autocomplete="email"
+            :aria-invalid="error === 'email'"
+            :aria-describedby="error === 'email' ? errorId : undefined"
+            maxlength="254"
+            required
+            placeholder="ton@email.fr"
+            class="landing-focus h-touch w-full rounded-full border-2 bg-paper py-0 pr-13 pl-6 text-detail text-ink placeholder:text-muted lg:h-touch-desktop lg:text-base"
+            :class="error === 'email' ? 'border-error' : 'border-ink'"
+            @input="error = ''"
+          />
+          <span
+            v-if="pending"
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-e-5 top-1/2 size-4 -translate-y-1/2 rounded-full border-2 border-ink border-e-transparent motion-safe:animate-spin"
+          />
+          <span role="status" class="sr-only">
+            {{ pending ? 'Inscription en cours…' : '' }}
+          </span>
+        </div>
       </div>
       <LandingButton
         type="submit"
-        :disabled="pending"
+        class="cursor-pointer"
+        :aria-disabled="pending || undefined"
         data-umami-event="clic liste d’attente"
       >
-        {{ pending ? 'Inscription en cours…' : 'Réserver ma place au chaud' }}
+        Réserver ma place au chaud
       </LandingButton>
     </div>
     <p

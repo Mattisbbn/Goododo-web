@@ -34,7 +34,7 @@ function closeMobileMenu() {
     <button
       ref="menuButton"
       type="button"
-      class="landing-focus flex size-11 cursor-pointer flex-col items-center justify-center gap-[5px] rounded-full border border-divider xl:hidden"
+      class="landing-focus header-pill flex size-11 cursor-pointer flex-col items-center justify-center gap-[5px] rounded-full border border-divider xl:hidden"
       aria-controls="navigation-principale"
       :aria-expanded="menuOpen"
       :aria-label="menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'"
@@ -57,21 +57,56 @@ function closeMobileMenu() {
         v-for="link in navigation"
         :key="link.href"
         :href="link.href"
-        class="landing-focus relative isolate overflow-hidden rounded-full border-2 border-divider px-4 py-2 text-nav before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-lime hover:before:scale-x-100 focus-visible:before:scale-x-100 xl:max-figma:px-2.5 motion-safe:before:transition-transform motion-safe:before:duration-300 motion-safe:before:ease-out"
+        class="landing-focus header-pill rounded-full border-2 border-divider px-4 py-2 text-nav xl:max-figma:px-2.5"
         @click="menuOpen = false"
       >
         {{ link.label }}
       </a>
       <LandingButton
         href="/#inscription"
-        class="w-full xl:hidden"
+        class="header-pill header-cta w-full xl:hidden"
         @click="menuOpen = false"
       >
         Je veux mieux dormir
       </LandingButton>
     </nav>
-    <LandingButton href="/#inscription" class="max-xl:hidden">
+    <LandingButton
+      href="/#inscription"
+      class="header-pill header-cta max-xl:hidden"
+    >
       Je veux mieux dormir
     </LandingButton>
   </header>
 </template>
+
+<style scoped>
+.header-pill {
+  --pill-fill: var(--color-lime);
+  background-image: linear-gradient(var(--pill-fill), var(--pill-fill));
+  background-position: left center;
+  background-repeat: no-repeat;
+  background-size: 0 100%;
+  transition:
+    background-size 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease;
+}
+
+.header-cta {
+  --pill-fill: var(--color-divider);
+}
+
+.header-cta:hover {
+  background-color: var(--color-lime);
+}
+
+.header-pill:hover,
+.header-pill:focus-visible {
+  background-size: 100% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-pill {
+    transition-duration: 160ms;
+  }
+}
+</style>

@@ -13,6 +13,48 @@ useSeoMeta({
 const premiumOpen = ref(false)
 const quizOpen = ref(false)
 const checkedSituations = ref<string[]>([])
+const openQuestions = ref([true])
+const strikeWord = ref<HTMLElement>()
+let strikeFrame = 0
+
+function updateStrike() {
+  const word = strikeWord.value
+  if (!word) return
+
+  const viewportHeight = window.innerHeight
+  const desktop = window.innerWidth >= 1280
+  const start = desktop ? 0.81 : 0.88
+  const drawDistance = desktop ? 0.34 : 0.28
+  const entryDistance =
+    viewportHeight * start - word.getBoundingClientRect().top
+  const progress = Math.min(
+    1,
+    Math.max(0, entryDistance / (viewportHeight * drawDistance)),
+  )
+  word.style.setProperty('--strike-remainder', `${(1 - progress) * 100}%`)
+}
+
+function scheduleStrikeUpdate() {
+  if (strikeFrame) return
+
+  strikeFrame = window.requestAnimationFrame(() => {
+    strikeFrame = 0
+    updateStrike()
+  })
+}
+
+onMounted(() => {
+  updateStrike()
+  window.addEventListener('scroll', scheduleStrikeUpdate, { passive: true })
+  window.addEventListener('resize', scheduleStrikeUpdate)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', scheduleStrikeUpdate)
+  window.removeEventListener('resize', scheduleStrikeUpdate)
+  window.cancelAnimationFrame(strikeFrame)
+})
+
 const situations = [
   'Tu as déjà dîné à 4 h du matin, en blouse.',
   "Ton bébé a son propre planning. Il ne te l'a jamais envoyé.",
@@ -103,7 +145,8 @@ const profiles = [
     title: 'Le couche-tard malgré lui',
     description: "Ton corps veut veiller. Ton réveil n'est pas d'accord.",
     image: 'profil-couche-tard.webp',
-    style: 'rotate-1 bg-pink xl:order-1 xl:rotate-[1.4deg]',
+    style: 'rotate-1 bg-pink xl:rotate-[1.4deg]',
+    order: 'xl:order-1',
   },
   {
     title: 'Le parent zombie',
@@ -322,10 +365,10 @@ useHead({
           <li
             v-for="(situation, index) in situations"
             :key="situation"
-            class="py-0.75 lg:py-[4.975px]"
+            class="situation-card py-0.75 lg:py-[4.975px]"
           >
             <label
-              class="flex cursor-pointer items-center gap-3 rounded-card border-2 border-ink p-5 text-strong font-bold shadow-card lg:gap-3.5 lg:rounded-card-wide lg:p-7 lg:text-card motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:rotate-0"
+              class="tilt-card flex cursor-pointer items-center gap-3 rounded-card border-2 border-ink p-5 text-strong font-bold shadow-card lg:gap-3.5 lg:rounded-card-wide lg:p-7 lg:text-card"
               :class="[
                 situationColors[index],
                 index % 2 === 0
@@ -461,29 +504,34 @@ useHead({
           <li
             v-for="profile in profiles"
             :key="profile.title"
-            class="flex min-w-0 flex-col items-center gap-3 rounded-card border-2 border-ink px-5 py-5 text-center shadow-card max-[23.4375rem]:px-3 xl:gap-3.5 xl:rounded-card-wide xl:p-7 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:rotate-0"
-            :class="profile.style"
+            class="profile-card min-w-0"
+            :class="profile.order"
           >
-            <img
-              :src="`/landing/${profile.image}`"
-              alt=""
-              width="130"
-              height="130"
-              loading="lazy"
-              decoding="async"
-              class="aspect-square h-auto w-32.5 max-w-full"
-              :class="
-                profile.image === 'profil-micro-nuits.webp'
-                  ? '[clip-path:ellipse(48.25%_49.8%)]'
-                  : '[clip-path:ellipse(49.8%_49.8%)]'
-              "
-            />
-            <h3
-              class="font-heading text-card-title font-bold lg:text-desktop-card-title"
+            <div
+              class="tilt-card flex min-w-0 flex-col items-center gap-3 rounded-card border-2 border-ink px-5 py-5 text-center shadow-card max-[23.4375rem]:px-3 xl:gap-3.5 xl:rounded-card-wide xl:p-7"
+              :class="profile.style"
             >
-              {{ profile.title }}
-            </h3>
-            <p class="text-detail">{{ profile.description }}</p>
+              <img
+                :src="`/landing/${profile.image}`"
+                alt=""
+                width="130"
+                height="130"
+                loading="lazy"
+                decoding="async"
+                class="aspect-square h-auto w-32.5 max-w-full"
+                :class="
+                  profile.image === 'profil-micro-nuits.webp'
+                    ? '[clip-path:ellipse(48.25%_49.8%)]'
+                    : '[clip-path:ellipse(49.8%_49.8%)]'
+                "
+              />
+              <h3
+                class="font-heading text-card-title font-bold lg:text-desktop-card-title"
+              >
+                {{ profile.title }}
+              </h3>
+              <p class="text-detail">{{ profile.description }}</p>
+            </div>
           </li>
         </ul>
         <div
@@ -491,7 +539,7 @@ useHead({
         >
           <LandingButton
             variant="secondary"
-            class="w-full lg:w-auto"
+            class="w-full cursor-pointer lg:w-auto"
             :aria-expanded="quizOpen"
             data-umami-event="clic quiz profil"
             @click="quizOpen = !quizOpen"
@@ -506,7 +554,11 @@ useHead({
 
       <section class="landing-section">
         <LandingHeading tag="NOS PROMESSES (À L'ENVERS)" pink>
-          La nuit <s class="text-violet">parfaite</s> ? On n'y croit pas.
+          La nuit
+          <s ref="strikeWord" class="scroll-strike text-violet"
+            >parfaite<span class="pencil-strike" aria-hidden="true"
+          /></s>
+          ? On n'y croit pas.
           <template #description
             >Alors voilà ce que Goododo ne fera jamais.</template
           >
@@ -639,7 +691,7 @@ useHead({
             <LandingButton
               :variant="offer.tag ? 'dark' : 'secondary'"
               :href="offer.tag ? undefined : '#inscription'"
-              class="w-full"
+              class="w-full cursor-pointer"
               :aria-expanded="offer.tag ? premiumOpen : undefined"
               :data-umami-event="
                 offer.tag ? 'clic fausse porte premium' : undefined
@@ -683,29 +735,37 @@ useHead({
             :key="question"
             class="border-b border-divider"
           >
-            <details class="group" :open="index === 0">
-              <summary
-                class="landing-focus flex cursor-pointer list-none items-center justify-between gap-6 py-5.5 text-strong font-bold marker:content-none lg:text-intro [&::-webkit-details-marker]:hidden"
-              >
-                {{ question }}
-                <span
-                  class="grid size-9 shrink-0 place-content-center rounded-full border border-ink bg-paper text-xl/none font-extrabold group-open:bg-surface-dark group-open:text-paper"
-                  aria-hidden="true"
-                >
-                  <span class="group-open:hidden">+</span>
-                  <span class="hidden group-open:block">–</span>
-                </span>
-              </summary>
-              <div class="-mt-3 pb-5.5 text-detail text-muted">
-                <p>{{ answer }}</p>
-                <a
-                  v-if="source"
-                  :href="source.href"
-                  class="mt-2 inline-block underline"
-                  >{{ source.label }}</a
-                >
+            <button
+              type="button"
+              class="landing-focus group flex w-full cursor-pointer items-center justify-between gap-6 py-5.5 text-left text-strong font-bold lg:text-intro"
+              :aria-expanded="!!openQuestions[index]"
+              :aria-controls="`faq-answer-${index}`"
+              @click="openQuestions[index] = !openQuestions[index]"
+            >
+              {{ question }}
+              <span
+                class="faq-icon grid size-9 shrink-0 place-content-center rounded-full border border-ink bg-paper group-aria-expanded:bg-surface-dark group-aria-expanded:text-paper"
+                aria-hidden="true"
+              />
+            </button>
+            <div
+              :id="`faq-answer-${index}`"
+              class="faq-answer"
+              :class="{ 'faq-answer-open': openQuestions[index] }"
+              :inert="!openQuestions[index]"
+            >
+              <div class="min-h-0 overflow-hidden">
+                <div class="pb-5.5 text-detail text-muted">
+                  <p>{{ answer }}</p>
+                  <a
+                    v-if="source"
+                    :href="source.href"
+                    class="mt-2 inline-block underline"
+                    >{{ source.label }}</a
+                  >
+                </div>
               </div>
-            </details>
+            </div>
           </li>
         </ul>
       </section>
@@ -748,3 +808,101 @@ useHead({
     <LandingFooter show-accessibility-status />
   </div>
 </template>
+
+<style scoped>
+.scroll-strike {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.pencil-strike {
+  position: absolute;
+  inset-inline: -0.07em;
+  top: 50%;
+  height: 0.12em;
+  background-color: currentColor;
+  pointer-events: none;
+  transform: translateY(-50%) rotate(-4deg);
+  clip-path: inset(0 var(--strike-remainder, 100%) 0 0);
+  transition: clip-path 340ms cubic-bezier(0.2, 0.75, 0.35, 1);
+}
+
+@media (width >= 80rem) {
+  .pencil-strike {
+    inset-inline: -0.11em;
+  }
+}
+
+.tilt-card {
+  --hover-lift: -4px;
+  --hover-rotation: -4deg;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.situation-card:nth-child(even) .tilt-card,
+.profile-card:nth-child(even) .tilt-card {
+  --hover-rotation: 4deg;
+}
+
+.situation-card:hover .tilt-card,
+.situation-card:focus-within .tilt-card,
+.profile-card:hover .tilt-card {
+  transform: translateY(var(--hover-lift)) rotate(var(--hover-rotation));
+}
+
+.faq-icon {
+  transition:
+    background-color 240ms ease,
+    color 240ms ease;
+}
+
+.faq-icon::before,
+.faq-icon::after {
+  grid-area: 1 / 1;
+  width: 0.75rem;
+  height: 2px;
+  border-radius: 999px;
+  background-color: currentColor;
+  content: '';
+}
+
+.faq-icon::after {
+  transform: rotate(90deg);
+  transition: transform 320ms ease;
+}
+
+[aria-expanded='true'] .faq-icon::after {
+  transform: rotate(0);
+}
+
+.faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    margin-block-start 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease;
+}
+
+.faq-answer-open {
+  grid-template-rows: 1fr;
+  margin-block-start: -0.75rem;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card {
+    --hover-lift: 0px;
+  }
+
+  .pencil-strike,
+  .tilt-card,
+  .faq-icon,
+  .faq-icon::after,
+  .faq-answer {
+    transition-duration: 140ms;
+  }
+}
+</style>
