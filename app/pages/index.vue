@@ -202,7 +202,7 @@ const offers = [
   {
     title: 'Le kit nuits compliquées',
     tag: 'Pour les gardes et les roulements',
-    price: '4,99 €',
+    price: '3,99 €',
     period: '/ mois',
     yearlyPrice: 'ou 29,99 € / an',
     features: [
