@@ -5,10 +5,8 @@ export function useLandingScroll(beforeScroll?: () => void) {
     activeScroll?.abort()
 
     const start = window.scrollY
-    const distance = target.getBoundingClientRect().top
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const duration = reducedMotion.matches ? 200 : 480
-    if (Math.abs(distance) < 1) return
 
     const scroll = new AbortController()
     activeScroll = scroll
@@ -27,7 +25,11 @@ export function useLandingScroll(beforeScroll?: () => void) {
       startedAt ??= now
       const progress = Math.min((now - startedAt) / duration, 1)
       const eased = progress * progress * (3 - 2 * progress)
-      window.scrollTo({ top: start + distance * eased, behavior: 'instant' })
+      const destination = window.scrollY + target.getBoundingClientRect().top
+      window.scrollTo({
+        top: start + (destination - start) * eased,
+        behavior: 'instant',
+      })
 
       if (progress < 1) {
         window.requestAnimationFrame(step)
